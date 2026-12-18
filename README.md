@@ -52,7 +52,7 @@ folder in your project:
 | macOS x86-64 | `x86_64-apple-darwin` | `dylib` |
 
 ```sh
-v=0.1.0 t=x86_64-unknown-linux-gnu e=so   # your machine's row
+v=0.2.0 t=x86_64-unknown-linux-gnu e=so   # your machine's row
 a=neoc-dns-$v-$t.tar.gz
 u=https://github.com/flying-dice/neoc-vnd-dns/releases/download/v$v
 curl -fsSLO "$u/$a" && curl -fsSLO "$u/$a.sha256" && shasum -a 256 -c "$a.sha256" &&
