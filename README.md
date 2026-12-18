@@ -26,6 +26,11 @@ Declarations: [`types/dns.d.luau`](types/dns.d.luau), generated from the Rust si
   family says `A` or `AAAA`; names are case-insensitive and a trailing dot is ignored. An address that is not an IP is
   `bad_address`. A name that matches but has no record of the type asked for answers with no records, not `NXDOMAIN`.
 
+- `dns.set_zone(zone)` does the same from one string with a record per line, `name address` or `name address
+  subdomains`, blank lines skipped. It is the cheap way to replace many records: a string crosses into Rust in one copy,
+  where a list of tables costs a copy per field (on 200 records, about a tenth of the time of `set_records`). A line
+  of another shape is `bad_line`; an address that is not an IP is `bad_address`.
+
 ## What the grant means
 
 A native library has the process's full power. A script that holds `dns` can listen on any UDP port the user may bind
