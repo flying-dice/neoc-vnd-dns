@@ -2,6 +2,7 @@
 -- and stripped of a trailing dot, its address checked as an IP address, the table replaced as a whole. Lute has no DNS
 -- server to compare with, so `serve` (a thread and a socket) has no reference; the unit tests send real queries.
 local harness = require("./harness")
+local process = require("@lute/process")
 
 local records = {}
 for i = 1, 200 do
@@ -29,4 +30,4 @@ harness.run({
 			return ok
 		end,
 	},
-})
+}, process.args)
