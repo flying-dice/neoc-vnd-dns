@@ -44,6 +44,12 @@ mod api {
             /// The text given.
             address: String,
         },
+        /// A line of a zone is not `name address` or `name address subdomains`.
+        #[error("{line:?} is not `name address [subdomains]`")]
+        BadLine {
+            /// The line given.
+            line: String,
+        },
     }
 
     /// Where to listen.
@@ -120,6 +126,42 @@ mod api {
                 name: record.name.trim_end_matches('.').to_lowercase(),
                 address,
                 subdomains: record.subdomains.unwrap_or(false),
+            });
+        }
+        *TABLE.write() = Arc::new(table);
+        Ok(())
+    }
+
+    /// Replace every record like `set_records`, from one string with a record per line: `name address`, or
+    /// `name address subdomains` to also answer for every name under `name`. Blank lines are skipped. One string
+    /// crosses into Rust in one copy, where a list of tables costs a copy per field.
+    ///
+    /// ```luau
+    /// assert(dns.set_zone("app.home.arpa 10.0.0.2 subdomains\nv6.home.arpa fd00::1"))
+    /// ```
+    pub fn set_zone(zone: String) -> Result<(), Error> {
+        let mut table = Vec::new();
+        for line in zone.lines().filter(|l| !l.trim().is_empty()) {
+            let bad = || Error::BadLine {
+                line: line.to_string(),
+            };
+            let mut words = line.split_whitespace();
+            let (name, address) = (words.next().ok_or_else(bad)?, words.next().ok_or_else(bad)?);
+            let subdomains = match words.next() {
+                None => false,
+                Some("subdomains") => true,
+                Some(_) => return Err(bad()),
+            };
+            if words.next().is_some() {
+                return Err(bad());
+            }
+            let address = address.parse().map_err(|_| Error::BadAddress {
+                address: address.to_string(),
+            })?;
+            table.push(wire::Entry {
+                name: name.trim_end_matches('.').to_lowercase(),
+                address,
+                subdomains,
             });
         }
         *TABLE.write() = Arc::new(table);

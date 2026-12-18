@@ -22,6 +22,30 @@ Feature: Serve DNS for names a script owns
       """
     Then I get the value true
 
+  Scenario: A zone is one string with a record per line, replaced as a whole
+    When I run
+      """
+      assert(dns.set_zone("app.home.arpa 10.0.0.2 subdomains\n\nv6.home.arpa. fd00::1\n"))
+      return assert(dns.set_zone(""))
+      """
+    Then I get the value true
+
+  Scenario: A zone line that is not `name address [subdomains]` is refused with its kind
+    When I get the error kind of dns.set_zone("only-a-name")
+    Then I get the value "bad_line"
+
+  Scenario: A zone line with a third word that is not subdomains is refused with its kind
+    When I get the error kind of dns.set_zone("a 10.0.0.1 wild")
+    Then I get the value "bad_line"
+
+  Scenario: A zone line with a fourth word is refused with its kind
+    When I get the error kind of dns.set_zone("a 10.0.0.1 subdomains more")
+    Then I get the value "bad_line"
+
+  Scenario: A zone address that is not an IP address is refused with its kind
+    When I get the error kind of dns.set_zone("a nope")
+    Then I get the value "bad_address"
+
   Scenario: An address that cannot be bound is refused with its kind
     When I get the error kind of dns.serve({ address = "not-an-ip", port = 1 })
     Then I get the value "bind"

@@ -105,6 +105,29 @@ fn check_answers() {
 }
 
 #[test]
+fn a_zone_answers_like_records() {
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let port = serve();
+    call::<()>(
+        r#"assert(dns.set_zone("App.Home.Arpa. 10.1.2.3 subdomains\n\nv6.home.arpa fd00::1"))"#,
+    );
+    assert_eq!(answers(&ask(port, "x.app.home.arpa", 1)), 1);
+    assert_eq!(answers(&ask(port, "v6.home.arpa", 28)), 1);
+    for (zone, kind) in [
+        ("only-a-name", "bad_line"),
+        ("a 10.0.0.1 wild", "bad_line"),
+        ("a 10.0.0.1 subdomains more", "bad_line"),
+        ("a nope", "bad_address"),
+    ] {
+        let got: String = call(&format!(
+            r#"local _, err = dns.set_zone("{zone}"); return err.kind"#
+        ));
+        assert_eq!(got, kind);
+    }
+    call::<()>(r#"assert(dns.set_zone(""))"#);
+}
+
+#[test]
 fn serving_an_address_again_changes_nothing() {
     let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
     let port = serve();

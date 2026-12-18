@@ -13,7 +13,7 @@ export type mlua_Stream<T, E> = {
 -- ===== dns =====
 
 --- The kinds of `dns_Error`.
-export type dns_ErrorKind = "bind" | "bad_address"
+export type dns_ErrorKind = "bind" | "bad_address" | "bad_line"
 
 --- Why a call was refused.
 export type dns_Error =
@@ -21,6 +21,8 @@ export type dns_Error =
 	{ kind: "bind", address: string, port: number, reason: string, message: string, op: string }
 	--- A record's address is not an IPv4 or IPv6 address.
 	| { kind: "bad_address", address: string, message: string, op: string }
+	--- A line of a zone is not `name address` or `name address subdomains`.
+	| { kind: "bad_line", line: string, message: string, op: string }
 
 --- Where to listen.
 export type dns_Listen = {
@@ -57,6 +59,14 @@ export type dns = {
 	--- assert(dns.set_records({ { name = "app.home.arpa", address = "10.0.0.2", subdomains = true } }))
 	--- ```
 	set_records: (records: { dns_Record }) -> (boolean?, dns_Error?),
+	--- Replace every record like `set_records`, from one string with a record per line: `name address`, or
+	--- `name address subdomains` to also answer for every name under `name`. Blank lines are skipped. One string
+	--- crosses into Rust in one copy, where a list of tables costs a copy per field.
+	---
+	--- ```luau
+	--- assert(dns.set_zone("app.home.arpa 10.0.0.2 subdomains\nv6.home.arpa fd00::1"))
+	--- ```
+	set_zone: (zone: string) -> (boolean?, dns_Error?),
 }
 
 declare require: ((path: "dns") -> dns)
