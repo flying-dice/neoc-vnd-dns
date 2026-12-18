@@ -29,3 +29,19 @@ Feature: Serve DNS for names a script owns
   Scenario: A record that is not an IP address is refused with its kind
     When I get the error kind of dns.set_records({ { name = "a", address = "nope" } })
     Then I get the value "bad_address"
+
+  Scenario: A script's server answers A and AAAA queries on the wire
+    Given a script serves app.home.arpa as 10.0.0.2 with subdomains and v6.home.arpa as fd00::1
+    When I ask for A of app.home.arpa
+    Then the answer is 10.0.0.2
+    When I ask for A of www.app.home.arpa
+    Then the answer is 10.0.0.2
+    When I ask for AAAA of v6.home.arpa
+    Then the answer is fd00::1
+    When I ask for A of v6.home.arpa
+    Then the answer is empty
+    When I ask for A of nothing.example
+    Then the answer is NXDOMAIN
+    When I send a malformed packet
+    Then there is no reply
+    And the script ends

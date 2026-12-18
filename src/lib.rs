@@ -90,7 +90,8 @@ mod api {
             return Ok(listen.port);
         }
         let socket = UdpSocket::bind(want).map_err(|e| bind(e.to_string()))?;
-        let served = socket.local_addr().map_err(|e| bind(e.to_string()))?;
+        // A bound socket always has an address; `want` is only the fallback.
+        let served = socket.local_addr().unwrap_or(want);
         servers.insert(served);
         std::thread::spawn(move || {
             let mut packet = [0u8; 512];

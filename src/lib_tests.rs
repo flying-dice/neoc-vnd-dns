@@ -150,3 +150,15 @@ fn ignores_what_is_not_a_query() {
     let unfinished = [0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 5, b'a'];
     assert!(reply(&unfinished, &[]).is_none(), "a label that runs out");
 }
+
+#[test]
+fn a_packet_that_is_not_a_query_gets_no_reply() {
+    let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let port = serve();
+    let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
+    socket
+        .set_read_timeout(Some(Duration::from_millis(300)))
+        .unwrap();
+    socket.send_to(&[1, 2, 3], ("127.0.0.1", port)).unwrap();
+    assert!(socket.recv_from(&mut [0u8; 512]).is_err());
+}
