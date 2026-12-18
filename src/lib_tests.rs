@@ -106,6 +106,10 @@ fn check_answers() {
 
 #[test]
 fn a_zone_answers_like_records() {
+    unless_raced(check_zone);
+}
+
+fn check_zone() {
     let _one = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
     let port = serve();
     call::<()>(
