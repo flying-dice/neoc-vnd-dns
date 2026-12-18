@@ -94,6 +94,13 @@ fn malformed(world: &mut Spec) {
     ask(world, &[1, 2, 3], Duration::from_millis(600));
 }
 
+#[when(regex = r"^I send a question with a compression pointer$")]
+fn pointer(world: &mut Spec) {
+    let mut packet = query("app.home.arpa", 1);
+    packet[12] = 0xc0; // the first label's length byte becomes a pointer, which a question never has
+    ask(world, &packet, Duration::from_millis(600));
+}
+
 #[then(regex = r"^the answer is (\S+)$")]
 fn answer(world: &mut Spec, expected: String) {
     let reply = world.state::<Server>().reply.clone().expect("a reply");

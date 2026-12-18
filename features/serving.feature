@@ -26,6 +26,10 @@ Feature: Serve DNS for names a script owns
     When I get the error kind of dns.serve({ address = "not-an-ip", port = 1 })
     Then I get the value "bind"
 
+  Scenario: An address that is valid but not this machine's is refused with its kind
+    When I get the error kind of dns.serve({ address = "192.0.2.1", port = 0 })
+    Then I get the value "bind"
+
   Scenario: A record that is not an IP address is refused with its kind
     When I get the error kind of dns.set_records({ { name = "a", address = "nope" } })
     Then I get the value "bad_address"
@@ -43,5 +47,7 @@ Feature: Serve DNS for names a script owns
     When I ask for A of nothing.example
     Then the answer is NXDOMAIN
     When I send a malformed packet
+    Then there is no reply
+    When I send a question with a compression pointer
     Then there is no reply
     And the script ends
