@@ -12,8 +12,3 @@ warn_ratio = 1.1        # warn: more than 10% slower
 [[reference]]
 name = "luau-on-lute"
 kind = "lute"          # bench.lute.luau on the pinned Lute release (LUTE)
-# Reported, never gating (gate = []). Decision 036 chooses references by what does the same task, and nothing in Lute
-# or OpenResty serves DNS. This script builds the same table inside the VM, so it pays none of neoc's argument copy
-# from Lua into Rust, which is about 98% of set_records' time (measured under neoc 0.3.3): its ratio says what that
-# copy costs, not how dns does its own work.
-gate = []
