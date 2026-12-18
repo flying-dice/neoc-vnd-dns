@@ -785,7 +785,7 @@ source = "git+https://github.com/flying-dice/neoc?tag=v0.3.3#907b9606755a40cc1fb
 
 [[package]]
 name = "neoc-dns"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cucumber",
  "gungraun",
